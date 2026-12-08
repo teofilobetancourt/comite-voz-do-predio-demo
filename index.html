@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comitê Voz do Prédio — Demonstração</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mut:#6b7385;--pri:#1f4fd1;--pri2:#e8eeff;--ok:#16834a;--ok2:#e3f6ea;--bad:#c0392b;--bad2:#fdeaea;--warn:#b7791f;--warn2:#fdf3e1;--line:#e3e7ef}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:76px}
+header{background:var(--pri);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header .t{font-weight:700;font-size:17px}header .s{font-size:12px;opacity:.85}
+header .row{display:flex;justify-content:space-between;align-items:center}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px}
+main{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:15px}.mut{color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;margin-right:4px}
+.t-blue{background:var(--pri2);color:var(--pri)}.t-ok{background:var(--ok2);color:var(--ok)}.t-bad{background:var(--bad2);color:var(--bad)}.t-warn{background:var(--warn2);color:var(--warn)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.b-pri{background:var(--pri);color:#fff}.b-ghost{background:var(--pri2);color:var(--pri)}.b-ok{background:var(--ok);color:#fff}.b-bad{background:var(--bad);color:#fff}.b-mut{background:#eceff5;color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
+nav button{flex:1;border:0;background:none;padding:9px 2px 11px;font-size:11px;color:var(--mut);cursor:pointer}
+nav button b{display:block;font-size:19px;font-weight:400}nav button.on{color:var(--pri);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px}
+.bar{height:8px;background:#eceff5;border-radius:99px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:4px 0 10px;background:#fff}
+textarea{min-height:80px}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.logo{font-size:40px;text-align:center}.login h1{text-align:center;margin:6px 0 2px;font-size:22px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%}
+.toast.show{opacity:1}
+.cm{border-left:3px solid var(--pri2);padding:6px 10px;margin:8px 0;font-size:13px}.cm b{font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.back{background:none;border:0;color:var(--pri);font-weight:600;padding:0 0 10px;cursor:pointer;font-size:14px}
+.banner{background:var(--warn2);color:var(--warn);font-size:12px;padding:8px 12px;text-align:center}
+@media print{nav,header,.btns,.back,.banner,.noprint{display:none!important}.app{max-width:none}.card{border:0}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+const UNITS=['101','102','201','202','301','302','401','402','501','502','601','602','701','702','801','802'];
+const ROLES={prop:'Proprietário',sind:'Síndica',cont:'Contador',cons:'Conselho Fiscal'};
+const seed=()=>({
+ user:null, readD:{},
+ boletos:[
+  {id:1,ref:'Dezembro/2026',venc:'10/12/2026',valor:'R$ 742,30',st:'aberto'},
+  {id:2,ref:'Novembro/2026',venc:'10/11/2026',valor:'R$ 742,30',st:'pago'},
+  {id:3,ref:'Outubro/2026',venc:'10/10/2026',valor:'R$ 742,30',st:'pago'}],
+ debates:[
+  {id:1,tipo:'votacao',titulo:'Troca do portão da garagem',autor:'Apto 302',data:'02/12/2026',texto:'O portão quebrou 3 vezes este mês. Proposta: trocar por portão novo com motor (orçamento de R$ 18.900, rateio em 3 parcelas).',fim:'15/12/2026',aberto:true,votos:{'101':'sim','201':'sim','202':'nao','302':'sim','401':'sim','501':'abst','602':'sim','702':'nao'},coments:[{u:'Apto 201',t:'Concordo, já fiquei preso na garagem duas vezes.'},{u:'Apto 202',t:'Quero ver mais 2 orçamentos antes.'}]},
+  {id:2,tipo:'reclamacao',titulo:'Barulho de obra fora do horário',autor:'Apto 501',data:'04/12/2026',texto:'Obra no 6º andar iniciando às 7h, contra o regimento interno (art. 12: obras das 9h às 17h).',aberto:true,votos:{},coments:[{u:'Síndica',t:'Notificação enviada ao apto responsável.'}]},
+  {id:3,tipo:'duvida',titulo:'Por que a taxa de água aumentou?',autor:'Apto 102',data:'05/12/2026',texto:'O rateio de água de novembro veio 40% maior. Alguém sabe o motivo?',aberto:true,votos:{},coments:[]},
+  {id:4,tipo:'votacao',titulo:'Contratação de câmeras no hall',autor:'Comitê',data:'10/11/2026',texto:'Instalar 4 câmeras no hall e nas escadas. Custo: R$ 6.200.',fim:'25/11/2026',aberto:false,votos:{'101':'sim','102':'sim','201':'sim','202':'sim','301':'nao','302':'sim','401':'sim','402':'abst','501':'sim','601':'nao','701':'sim','801':'sim'},coments:[]}],
+ negoc:[{id:1,unid:'Apto 402',divida:'R$ 2.226,90 (3 meses)',prop:'Pagar em 6 parcelas de R$ 371,15 sem juros.',votos:{'101':'sim','302':'sim','501':'nao'},aberto:true}],
+ docs:[
+  {cat:'Convenção',nome:'Convenção do Condomínio',por:'Comitê',data:'—'},
+  {cat:'Regimento',nome:'Regimento Interno (rev. 2024)',por:'Comitê',data:'—'},
+  {cat:'Atas',nome:'Ata da AGO — Março/2026',por:'Presidente da assembleia',data:'28/03/2026'},
+  {cat:'Balancetes',nome:'Balancete — Outubro/2026',por:'Contador',data:'15/11/2026'},
+  {cat:'Balancetes',nome:'Balancete — Novembro/2026',por:'Contador',data:'05/12/2026'},
+  {cat:'Notificações',nome:'Ofício 14/2026 — Obras fora do horário',por:'Síndica',data:'06/12/2026'}],
+ pedidos:[]
+});
+let S=JSON.parse(localStorage.getItem('cvp')||'null')||seed();
+let view='inicio',sub=null,filtro='todos';
+const save=()=>localStorage.setItem('cvp',JSON.stringify(S));
+const $=h=>{document.getElementById('app').innerHTML=h};
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
+const me=()=>S.user&&S.user.unid;
+const cnt=v=>{const c={sim:0,nao:0,abst:0};Object.values(v).forEach(x=>c[x]++);return c};
+const tipoTag=t=>({votacao:'<span class="tag t-blue">Votação</span>',reclamacao:'<span class="tag t-bad">Reclamação</span>',duvida:'<span class="tag t-warn">Dúvida</span>'}[t]);
+function estado(d){
+ if(!d.aberto)return 'enc';
+ if(!S.readD[d.id])return 'nl';
+ if(d.tipo==='votacao'&&!d.votos[me()])return 'voto';
+ if(!d.coments.some(c=>c.u==='Apto '+me()))return 'op';
+ return 'ok'}
+function login(){
+ $(`<div class="login"><div class="logo">🏢</div><h1>Comitê Voz do Prédio</h1>
+ <p class="mut" style="text-align:center;margin:0 0 22px">Gestão transparente do condomínio</p>
+ <div class="card"><label class="mut">Unidade</label><select id="u">${UNITS.map(u=>`<option ${u==='801'?'selected':''}>${u}</option>`).join('')}</select>
+ <label class="mut">Perfil</label><select id="r">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+ <label class="mut">Senha</label><input id="p" type="password" placeholder="demo" value="demo">
+ <button class="btn b-pri" style="width:100%" onclick="entrar()">Entrar</button>
+ <p class="mut" style="font-size:12px;margin:10px 0 0">Demonstração: qualquer unidade, senha <b>demo</b>.</p></div></div>`)}
+function entrar(){
+ if(document.getElementById('p').value!=='demo')return toast('Senha incorreta (use: demo)');
+ S.user={unid:document.getElementById('u').value,role:document.getElementById('r').value};save();view='inicio';render()}
+function sair(){S.user=null;save();render()}
+function reset(){localStorage.removeItem('cvp');S=seed();render();toast('Demonstração reiniciada')}
+function go(v){view=v;sub=null;render();scrollTo(0,0)}
+function shell(body){
+ const pend=S.debates.filter(d=>['nl','voto'].includes(estado(d))).length;
+ const tabs=[['inicio','🏠','Início'],['debates','💬','Debates'],['boletos','🧾','Boletos'],['assembleia','📋','Assembleia'],['docs','📁','Documentos']];
+ $(`<div class="banner">Versão de demonstração — dados fictícios</div>
+ <header><div class="row"><div><div class="t">Comitê Voz do Prédio</div><div class="s">Apto ${me()} · ${ROLES[S.user.role]}</div></div>
+ <div><button onclick="reset()">↺</button> <button onclick="sair()">Sair</button></div></div></header>
+ <main>${body}</main>
+ <nav>${tabs.map(([k,i,l])=>`<button class="${view===k?'on':''}" onclick="go('${k}')"><b>${i}</b>${l}${k==='debates'&&pend?` (${pend})`:''}</button>`).join('')}</nav>`)}
+function inicio(){
+ const ab=S.boletos.find(b=>b.st==='aberto');
+ const nl=S.debates.filter(d=>estado(d)==='nl'),fv=S.debates.filter(d=>estado(d)==='voto');
+ shell(`<h2 style="margin:2px 0 12px;font-size:19px">Olá, Apto ${me()} 👋</h2>
+ ${ab?`<div class="card"><span class="tag t-warn">Boleto em aberto</span><h3 style="margin-top:8px">${ab.ref} — ${ab.valor}</h3><div class="mut">Vencimento ${ab.venc}</div><div class="btns"><button class="btn b-ghost" onclick="go('boletos')">Ver boletos</button></div></div>`:''}
+ <div class="card"><h3>Novas entradas</h3>
+ ${nl.map(d=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="abrir(${d.id})"><span class="dot"></span>${d.titulo}<div class="mut">${d.autor} · ${d.data}</div></div>`).join('')||'<div class="mut">Tudo lido ✅</div>'}</div>
+ <div class="card"><h3>Falta o seu voto</h3>
+ ${fv.map(d=>`<div style="padding:8px 0;cursor:pointer" onclick="abrir(${d.id})">🗳️ ${d.titulo}<div class="mut">Encerra em ${d.fim}</div></div>`).join('')||'<div class="mut">Nenhuma votação pendente ✅</div>'}</div>
+ <div class="card"><h3>Negociações em votação pública</h3>${S.negoc.filter(n=>n.aberto).map(n=>`<div class="mut">${n.unid}: ${n.prop}</div>`).join('')}<div class="btns"><button class="btn b-ghost" onclick="go('boletos')">Ver e votar</button></div></div>`)}
+function debates(){
+ if(sub)return debate(sub);
+ const F={todos:'Todos',nl:'Não lidos',op:'Falta sua opinião',voto:'Falta seu voto',enc:'Encerrados'};
+ const list=S.debates.filter(d=>filtro==='todos'||estado(d)===filtro);
+ shell(`<div class="chips">${Object.entries(F).map(([k,v])=>`<span class="chip ${filtro===k?'on':''}" onclick="filtro='${k}';render()">${v}</span>`).join('')}</div>
+ <button class="btn b-pri" style="width:100%;margin-bottom:12px" onclick="novo()">+ Abrir novo debate</button>
+ ${list.map(d=>{const e=estado(d);return `<div class="card" style="cursor:pointer" onclick="abrir(${d.id})">${tipoTag(d.tipo)}${e==='nl'?'<span class="tag t-bad">Não lido</span>':''}${e==='voto'?'<span class="tag t-warn">Falta seu voto</span>':''}${e==='enc'?'<span class="tag t-ok">Encerrado</span>':''}
+ <h3 style="margin-top:8px">${d.titulo}</h3><div class="mut">${d.autor} · ${d.data} · ${d.coments.length} comentário(s)${d.tipo==='votacao'?` · ${Object.keys(d.votos).length}/${UNITS.length} votos`:''}</div></div>`}).join('')||'<div class="mut">Nada aqui.</div>'}`)}
+function abrir(id){S.readD[id]=1;save();view='debates';sub=id;render();scrollTo(0,0)}
+function debate(id){
+ const d=S.debates.find(x=>x.id===id),c=cnt(d.votos),tot=Object.keys(d.votos).length||1,mv=d.votos[me()];
+ const barra=(k,l,cor)=>`<div style="display:flex;justify-content:space-between;font-size:13px"><span>${l}</span><b>${c[k]}</b></div><div class="bar"><i style="width:${c[k]/tot*100}%;background:${cor}"></i></div>`;
+ shell(`<button class="back" onclick="sub=null;render()">← Debates</button>
+ <div class="card">${tipoTag(d.tipo)}${d.aberto?'':'<span class="tag t-ok">Votação encerrada</span>'}<h3 style="margin-top:8px">${d.titulo}</h3><div class="mut">${d.autor} · ${d.data}</div><p style="font-size:14px">${d.texto}</p></div>
+ ${d.tipo==='votacao'?`<div class="card"><h3>Votação ${d.aberto?'— encerra '+d.fim:''}</h3><div class="mut" style="margin-bottom:8px">Voto aberto: cada voto fica identificado pela unidade.</div>
+ ${barra('sim','A favor','var(--ok)')}${barra('nao','Contra','var(--bad)')}${barra('abst','Abstenção','#9aa3b5')}
+ ${d.aberto?(mv?`<div class="mut">✅ Você votou: <b>${{sim:'A favor',nao:'Contra',abst:'Abstenção'}[mv]}</b></div>`:`<div class="btns"><button class="btn b-ok" onclick="votar(${id},'sim')">A favor</button><button class="btn b-bad" onclick="votar(${id},'nao')">Contra</button><button class="btn b-mut" onclick="votar(${id},'abst')">Abster</button></div>`)
+  +(S.user.role==='sind'?`<div class="btns"><button class="btn b-ghost" onclick="encerrar(${id})">Encerrar votação (síndica)</button></div>`:'')
+  :`<div class="btns"><button class="btn b-pri" onclick="ata(${id})">📄 Gerar documento do resultado</button></div>`}</div>`:''}
+ <div class="card"><h3>Opiniões (${d.coments.length})</h3>${d.coments.map(x=>`<div class="cm"><b>${x.u}</b><br>${x.t}</div>`).join('')||'<div class="mut">Seja o primeiro a opinar.</div>'}
+ ${d.aberto?`<textarea id="cm" placeholder="Escreva sua opinião..."></textarea><button class="btn b-pri" onclick="comentar(${id})">Publicar</button>`:''}</div>`)}
+function votar(id,v){S.debates.find(x=>x.id===id).votos[me()]=v;save();render();toast('Voto registrado em nome do Apto '+me())}
+function comentar(id){const t=document.getElementById('cm').value.trim();if(!t)return;S.debates.find(x=>x.id===id).coments.push({u:'Apto '+me(),t});save();render();toast('Opinião publicada')}
+function encerrar(id){S.debates.find(x=>x.id===id).aberto=false;save();render();toast('Votação encerrada — resultado enviado para a Próxima Assembleia')}
+function ata(id){
+ const d=S.debates.find(x=>x.id===id),c=cnt(d.votos),L={sim:'A favor',nao:'Contra',abst:'Abstenção'};
+ const res=c.sim>c.nao?'APROVADO':c.sim<c.nao?'REPROVADO':'EMPATE';
+ shell(`<button class="back" onclick="render()">← Voltar</button>
+ <div class="card"><div style="text-align:center"><b>COMITÊ VOZ DO PRÉDIO</b><br><span class="mut">Documento de resultado de votação</span></div><hr style="border:0;border-top:1px solid var(--line)">
+ <p><b>Pauta:</b> ${d.titulo}<br><b>Proposta por:</b> ${d.autor} em ${d.data}<br><b>Encerramento:</b> ${d.fim}</p>
+ <p><b>Resultado: ${res}</b> — A favor ${c.sim} · Contra ${c.nao} · Abstenção ${c.abst} · Não votaram ${UNITS.length-Object.keys(d.votos).length}</p>
+ <table><tr><th>Unidade</th><th>Voto</th></tr>${UNITS.map(u=>`<tr><td>Apto ${u}</td><td>${d.votos[u]?L[d.votos[u]]:'<span class="mut">Não votou</span>'}</td></tr>`).join('')}</table>
+ <p class="mut" style="font-size:11px;margin-top:12px">Documento gerado automaticamente pelo sistema. Encaminhado para a aba Próxima Assembleia.</p>
+ <div class="btns noprint"><button class="btn b-pri" onclick="print()">Baixar PDF / Imprimir</button></div></div>`)}
+function novo(){
+ shell(`<button class="back" onclick="render()">← Debates</button><div class="card"><h3>Abrir novo debate</h3>
+ <label class="mut">É uma dúvida ou uma reclamação que precisa de votação?</label>
+ <select id="nt"><option value="duvida">Dúvida</option><option value="reclamacao">Reclamação / Ocorrência</option><option value="votacao">Proposta para votação</option></select>
+ <label class="mut">Título</label><input id="nti"><label class="mut">Descrição</label><textarea id="ntx"></textarea>
+ <button class="btn b-pri" onclick="criar()">Publicar para todos</button></div>`)}
+function criar(){
+ const ti=document.getElementById('nti').value.trim();if(!ti)return toast('Informe um título');
+ const id=Math.max(...S.debates.map(d=>d.id))+1;
+ S.debates.unshift({id,tipo:document.getElementById('nt').value,titulo:ti,autor:'Apto '+me(),data:new Date().toLocaleDateString('pt-BR'),texto:document.getElementById('ntx').value,fim:'em 7 dias',aberto:true,votos:{},coments:[]});
+ S.readD[id]=1;save();sub=id;render();toast('Debate publicado — todos os moradores foram notificados')}
+function boletos(){
+ shell(`<div class="card"><h3>Meus boletos</h3>${S.boletos.map(b=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between"><b>${b.ref}</b><span class="tag ${b.st==='pago'?'t-ok':'t-warn'}">${b.st==='pago'?'Pago':'Em aberto'}</span></div><div class="mut">Venc. ${b.venc} · ${b.valor}</div>
+ ${b.st==='aberto'?`<div class="btns"><button class="btn b-ghost" onclick="via2(${b.id})">Pedir 2ª via</button><button class="btn b-mut" onclick="negForm()">Propor negociação</button></div>`:''}</div>`).join('')}</div>
+ ${S.pedidos.length?`<div class="card"><h3>Meus pedidos</h3>${S.pedidos.map(p=>`<div class="mut">• ${p}</div>`).join('')}</div>`:''}
+ <div class="card"><h3>Negociações (painel público)</h3><div class="mut" style="margin-bottom:6px">Todos os moradores veem e votam as propostas de negociação.</div>
+ ${S.negoc.map(n=>{const c=cnt(n.votos),mv=n.votos[me()];return `<div style="padding:9px 0;border-top:1px solid var(--line)"><b>${n.unid}</b> — dívida ${n.divida}<div style="font-size:14px;margin:4px 0">${n.prop}</div><div class="mut">A favor ${c.sim} · Contra ${c.nao}</div>
+ ${mv?`<div class="mut">✅ Seu voto: ${mv==='sim'?'A favor':'Contra'}</div>`:`<div class="btns"><button class="btn b-ok" onclick="votoNeg(${n.id},'sim')">Aceitar</button><button class="btn b-bad" onclick="votoNeg(${n.id},'nao')">Recusar</button></div>`}</div>`}).join('')}</div>`)}
+function via2(id){S.pedidos.push('2ª via de '+S.boletos.find(b=>b.id===id).ref+' — enviada ao contador ('+new Date().toLocaleDateString('pt-BR')+')');save();render();toast('Pedido enviado ao contador')}
+function negForm(){shell(`<button class="back" onclick="render()">← Boletos</button><div class="card"><h3>Propor negociação</h3><div class="mut">Sua proposta ficará pública e será votada pelos moradores.</div>
+ <label class="mut">Proposta</label><textarea id="np" placeholder="Ex.: pagar em 4 parcelas..."></textarea><button class="btn b-pri" onclick="criarNeg()">Enviar para votação</button></div>`)}
+function criarNeg(){const t=document.getElementById('np').value.trim();if(!t)return;S.negoc.unshift({id:Date.now(),unid:'Apto '+me(),divida:'R$ 742,30 (1 mês)',prop:t,votos:{},aberto:true});save();render();toast('Negociação publicada para votação')}
+function votoNeg(id,v){S.negoc.find(n=>n.id===id).votos[me()]=v;save();render();toast('Voto registrado')}
+function assembleia(){
+ const enc=S.debates.filter(d=>d.tipo==='votacao'&&!d.aberto),rec=S.debates.filter(d=>d.tipo==='reclamacao');
+ shell(`<div class="card"><span class="tag t-blue">Próxima assembleia</span><h3 style="margin-top:8px">AGE — 20/12/2026 às 19h</h3><div class="mut">Salão de festas · pauta montada automaticamente</div></div>
+ <div class="card"><h3>Resultados de votações</h3>${enc.map(d=>{const c=cnt(d.votos);return `<div style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="view='debates';sub=${d.id};ata(${d.id})">📄 ${d.titulo}<div class="mut">${c.sim>c.nao?'Aprovado':'Reprovado'} · ${c.sim} a favor, ${c.nao} contra</div></div>`}).join('')||'<div class="mut">Nenhuma</div>'}</div>
+ <div class="card"><h3>Negociações</h3>${S.negoc.map(n=>{const c=cnt(n.votos);return `<div class="mut">• ${n.unid}: ${c.sim} a favor, ${c.nao} contra</div>`}).join('')}</div>
+ <div class="card"><h3>Ocorrências / reclamações</h3>${rec.map(d=>`<div class="mut">• ${d.titulo} (${d.autor})</div>`).join('')||'<div class="mut">Nenhuma</div>'}</div>`)}
+function docs(){
+ const cats=[...new Set(S.docs.map(d=>d.cat))];
+ shell(cats.map(c=>`<div class="card"><h3>${c}</h3>${S.docs.filter(d=>d.cat===c).map(d=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div>📄 ${d.nome}<div class="mut">Postado por: ${d.por}${d.data!=='—'?' · '+d.data:''}</div></div><button class="btn b-ghost" style="padding:6px 10px" onclick="toast('Na versão final o arquivo PDF abre aqui')">Abrir</button></div>`).join('')}</div>`).join('')
+ +`<div class="mut" style="font-size:12px">Cada perfil posta seus documentos: atas (presidente da assembleia), notificações (síndico), balancetes (contador).</div>`)}
+function render(){if(!S.user)return login();({inicio,debates,boletos,assembleia,docs})[view]()}
+render();
+</script>
+</body>
+</html>
